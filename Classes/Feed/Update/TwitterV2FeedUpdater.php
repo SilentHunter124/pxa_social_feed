@@ -30,7 +30,7 @@ class TwitterV2FeedUpdater extends BaseUpdater
         $includes = $payload['includes'] ?? [];
 
         foreach ($items as $rawData) {
-            $feedItem = $this->feedRepository->findOneByExternalIdentifier(
+            $feedItem = $this->findExistingFeedItem(
                 $rawData['id'],
                 $source->getConfiguration()->getStorage()
             );

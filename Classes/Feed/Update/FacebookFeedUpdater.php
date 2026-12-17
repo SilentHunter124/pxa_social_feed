@@ -28,7 +28,7 @@ class FacebookFeedUpdater extends BaseUpdater
 
         if (count($items) > 0) {
             foreach ($items as $rawItem) {
-                $feedItem = $this->feedRepository->findOneByExternalIdentifier(
+                $feedItem = $this->findExistingFeedItem(
                     $rawItem['id'],
                     $source->getConfiguration()->getStorage()
                 );

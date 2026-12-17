@@ -121,8 +121,23 @@ class FeedRepository extends Repository
      */
     public function findOneByExternalIdentifier(string $externalIdentifier, int $pid): ?Feed
     {
-        $query = $this->createQuery();
+        return $this->createExternalIdentifierQuery($externalIdentifier, $pid)->execute()->getFirst();
+    }
 
+    /**
+     * Import lookups include hidden records so their moderation state is retained.
+     */
+    public function findOneForImport(string $externalIdentifier, int $pid): ?Feed
+    {
+        $query = $this->createExternalIdentifierQuery($externalIdentifier, $pid);
+        $query->getQuerySettings()->setIgnoreEnableFields(true);
+
+        return $query->execute()->getFirst();
+    }
+
+    private function createExternalIdentifierQuery(string $externalIdentifier, int $pid): QueryInterface
+    {
+        $query = $this->createQuery();
         $query->matching(
             $query->logicalAnd(
                 $query->equals('pid', $pid),
@@ -130,6 +145,6 @@ class FeedRepository extends Repository
             ),
         );
 
-        return $query->execute()->getFirst();
+        return $query;
     }
 }

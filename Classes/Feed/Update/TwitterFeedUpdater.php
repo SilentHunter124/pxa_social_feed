@@ -27,7 +27,7 @@ class TwitterFeedUpdater extends BaseUpdater
         $items = $source->load();
 
         foreach ($items as $rawData) {
-            $feedItem = $this->feedRepository->findOneByExternalIdentifier(
+            $feedItem = $this->findExistingFeedItem(
                 $rawData['id_str'],
                 $source->getConfiguration()->getStorage()
             );

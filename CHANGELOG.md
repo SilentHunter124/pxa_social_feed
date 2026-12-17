@@ -14,6 +14,11 @@
 
 ### Fixed
 
+- Reuse newly queued feed records when a provider response repeats an external
+  identifier before persistence. Keep the existing storage-folder scope.
+- Update hidden feed records in place during imports while retaining their hidden
+  flag and the frontend visibility filters.
+
 - Restore Bootstrap 5 backend tabs and readable token-status alerts. Show a
   separate message when Facebook provides no expiration date, and remove the
   nested regeneration button.

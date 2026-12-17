@@ -27,7 +27,7 @@ class YoutubeFeedUpdater extends BaseUpdater
         $items = $source->load();
 
         foreach ($items as $rawData) {
-            $feedItem = $this->feedRepository->findOneByExternalIdentifier(
+            $feedItem = $this->findExistingFeedItem(
                 $rawData['id']['videoId'],
                 $source->getConfiguration()->getStorage()
             );

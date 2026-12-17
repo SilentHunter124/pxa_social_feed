@@ -48,6 +48,9 @@ abstract class BaseUpdater implements FeedUpdaterInterface
      */
     protected $feeds;
 
+    /** @var array<string, Feed> Newly queued feeds that are not queryable in the database yet. */
+    private array $pendingFeeds = [];
+
     /**
      * @var MimeTypeDetector
      */
@@ -69,6 +72,13 @@ abstract class BaseUpdater implements FeedUpdaterInterface
     public function persist(): void
     {
         GeneralUtility::makeInstance(PersistenceManagerInterface::class)->persistAll();
+        $this->pendingFeeds = [];
+    }
+
+    protected function findExistingFeedItem(string $externalIdentifier, int $pid): ?Feed
+    {
+        return $this->pendingFeeds[$pid . ':' . $externalIdentifier]
+            ?? $this->feedRepository->findOneForImport($externalIdentifier, $pid);
     }
 
     /**
@@ -105,6 +115,9 @@ abstract class BaseUpdater implements FeedUpdaterInterface
 
         $this->feeds->attach($feed);
         $this->feedRepository->{$feed->_isNew() ? 'add' : 'update'}($feed);
+        if ($feed->_isNew()) {
+            $this->pendingFeeds[$feed->getPid() . ':' . $feed->getExternalIdentifier()] = $feed;
+        }
     }
 
     /**

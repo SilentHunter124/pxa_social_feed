@@ -28,7 +28,7 @@ class InstagramFeedUpdater extends BaseUpdater
 
         // @TODO: is there a update date ? to update feed item if it was changed ?
         foreach ($items as $rawData) {
-            $feedItem = $this->feedRepository->findOneByExternalIdentifier(
+            $feedItem = $this->findExistingFeedItem(
                 $rawData['id'],
                 $source->getConfiguration()->getStorage()
             );
