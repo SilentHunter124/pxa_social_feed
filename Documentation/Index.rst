@@ -31,6 +31,7 @@ Add Facebook, Instagram, Twitter and YouTube feed on the site.
 ----
 
 For TYPO3 13.4, see the :download:`upgrade and verification guide <Upgrade-13.4.md>`.
+For TYPO3 14.3, see the :download:`TYPO3 14 upgrade guide <Upgrade-14.3.md>`.
 
 **Table of Contents:**
 

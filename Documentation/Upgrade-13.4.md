@@ -1,8 +1,10 @@
 # Upgrade to TYPO3 13.4
 
-The 5.x development line targets TYPO3 **13.4 LTS** and PHP **8.2–8.5**.
-TYPO3 11/12 remain on the existing 4.x line. TYPO3 14 is outside the declared
-compatibility range. This feature branch is not a published release.
+The 5.x development line supports TYPO3 **13.4 LTS** and **14.3 LTS**.
+This guide covers the upgrade to TYPO3 13.4 with PHP **8.2–8.5**. For the subsequent
+13-to-14 upgrade and PHP 8.6, see [Upgrade to TYPO3 14.3](Upgrade-14.3.md).
+TYPO3 11/12 remain on the existing 4.x line. This development branch is not a
+published release.
 
 ## Upgrade an existing site
 

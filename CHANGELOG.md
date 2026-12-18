@@ -4,6 +4,15 @@
 
 ### Changed
 
+- Support TYPO3 14.3 LTS alongside 13.4 and add PHP 8.6 to the TYPO3 14 test matrix.
+- Use Fluid 5-compatible ViewHelpers, the typed record API in backend previews,
+  current FAL storage lookup and explicit Composer package metadata.
+- Register the import task with native Scheduler fields on TYPO3 14 while retaining
+  the legacy TYPO3 13 UI and accepting both old and new parameter formats.
+- Build OAuth callback URLs from the normalized PSR-7 request, retaining backend,
+  frontend, subdirectory and port handling. Preserve custom action validation
+  across both Core versions without deprecated attribute constructor forms.
+
 - Target TYPO3 13.4 LTS and PHP 8.2–8.5; retain TYPO3 11/12 on the 4.x line.
 - Port administration, dependency injection, models, DBAL queries, TCA,
   FlexForms, preview, scheduler and Fluid helpers to the TYPO3 13 APIs.
