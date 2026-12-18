@@ -6,7 +6,7 @@ return (function () {
     $ll = 'LLL:EXT:pxa_social_feed/Resources/Private/Language/locallang_db.xlf:tx_pxasocialfeed_domain_model_tokens';
     $accessTab = ', --div--;LLL:EXT:frontend/Resources/Private/Language/locallang_ttc.xlf:tabs.access, hidden, be_group';
 
-    return [
+    $tca = [
         'ctrl' => [
             'title' => $ll,
             'label' => 'name',
@@ -196,4 +196,11 @@ return (function () {
             'ignorePageTypeRestriction' => true,
         ],
     ];
+    if ((new \TYPO3\CMS\Core\Information\Typo3Version())->getMajorVersion() >= 14) {
+        unset($tca['ctrl']['searchFields']);
+        foreach (['fb_social_id', 'name', 'api_key', 'api_secret_key', 'access_token_secret', 'bearer_token'] as $field) {
+            $tca['columns'][$field]['config']['searchable'] = false;
+        }
+    }
+    return $tca;
 })();

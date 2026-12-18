@@ -8,6 +8,7 @@ use TYPO3\CMS\Backend\Preview\StandardContentPreviewRenderer;
 use TYPO3\CMS\Backend\View\BackendLayout\Grid\GridColumnItem;
 use TYPO3\CMS\Core\Database\Connection;
 use TYPO3\CMS\Core\Database\ConnectionPool;
+use TYPO3\CMS\Core\Domain\RecordInterface;
 use TYPO3\CMS\Core\Service\FlexFormService;
 use TYPO3\CMS\Core\View\ViewFactoryData;
 use TYPO3\CMS\Core\View\ViewFactoryInterface;
@@ -22,7 +23,11 @@ final class SocialFeedPreviewRenderer extends StandardContentPreviewRenderer
 
     public function renderPageModulePreviewContent(GridColumnItem $item): string
     {
-        $data = $this->flexFormService->convertFlexFormContentToArray($item->getRecord()['pi_flexform'] ?? '');
+        $record = $item->getRecord();
+        if ($record instanceof RecordInterface) {
+            $record = ($record->getRawRecord() ?? $record)->toArray();
+        }
+        $data = $this->flexFormService->convertFlexFormContentToArray($record['pi_flexform'] ?? '');
         $settings = $data['settings'] ?? [];
         $uids = array_filter(array_map('intval', explode(',', (string)($settings['configuration'] ?? ''))));
         $names = [];

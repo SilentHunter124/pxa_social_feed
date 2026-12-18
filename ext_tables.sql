@@ -99,3 +99,12 @@ CREATE TABLE tx_pxasocialfeed_domain_model_configuration
     KEY parent (pid)
 
 );
+
+# Native Scheduler parameters used by TYPO3 14. Existing TYPO3 13 tasks retain serialization.
+CREATE TABLE tx_scheduler_task
+(
+    pxasocialfeed_configs text DEFAULT NULL,
+    pxasocialfeed_run_all_configs tinyint(4) unsigned DEFAULT '0' NOT NULL,
+    pxasocialfeed_receiver_email varchar(255) DEFAULT '' NOT NULL,
+    pxasocialfeed_sender_email varchar(255) DEFAULT '' NOT NULL
+);

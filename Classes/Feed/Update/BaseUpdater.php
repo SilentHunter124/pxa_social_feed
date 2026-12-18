@@ -24,7 +24,7 @@ use TYPO3\CMS\Core\Resource\Exception\InsufficientFolderWritePermissionsExceptio
 use TYPO3\CMS\Core\Resource\Exception\InsufficientUserPermissionsException;
 use TYPO3\CMS\Core\Resource\File;
 use TYPO3\CMS\Core\Resource\MimeTypeDetector;
-use TYPO3\CMS\Core\Resource\ResourceFactory;
+use TYPO3\CMS\Core\Resource\StorageRepository;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\CMS\Extbase\Persistence\ObjectStorage;
 use TYPO3\CMS\Extbase\Persistence\PersistenceManagerInterface;
@@ -206,8 +206,7 @@ abstract class BaseUpdater implements FeedUpdaterInterface
      */
     protected function downloadImage(string $url, Configuration $configuration): ?File
     {
-        $resourceFactory = GeneralUtility::makeInstance(ResourceFactory::class);
-        $storage = $resourceFactory->getDefaultStorage();
+        $storage = GeneralUtility::makeInstance(StorageRepository::class)->getDefaultStorage();
 
         if ($storage === null) {
             throw new \RuntimeException('Configure a default file storage before importing feed images.', 1731600001);

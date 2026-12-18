@@ -29,8 +29,9 @@ namespace Pixelant\PxaSocialFeed\ViewHelpers;
  *  This copyright notice MUST APPEAR in all copies of the script!
  ***************************************************************/
 
-use Pixelant\PxaSocialFeed\Controller\EidController;
 use Pixelant\PxaSocialFeed\Domain\Model\Token;
+use Pixelant\PxaSocialFeed\Utility\OAuthCallbackUriBuilder;
+use Psr\Http\Message\ServerRequestInterface;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3Fluid\Fluid\Core\Rendering\RenderingContextInterface;
 use TYPO3Fluid\Fluid\Core\Variables\VariableProviderInterface;
@@ -65,7 +66,7 @@ class FacebookLoginUrlViewHelper extends AbstractViewHelper
     /**
      * Initialize
      */
-    public function initializeArguments()
+    public function initializeArguments(): void
     {
         $this->registerArgument('token', Token::class, 'Token', true);
         $this->registerArgument('loginUrlAs', 'string', 'Render as', true);
@@ -90,7 +91,10 @@ class FacebookLoginUrlViewHelper extends AbstractViewHelper
         $redirectUrlAs = $arguments['redirectUrlAs'];
         $permissions = GeneralUtility::trimExplode(',', $arguments['permissions']);
 
-        $redirectUrl = static::buildRedirectUrl($token->getUid());
+        $request = $renderingContext->hasAttribute(ServerRequestInterface::class)
+            ? $renderingContext->getAttribute(ServerRequestInterface::class)
+            : null;
+        $redirectUrl = static::buildRedirectUrl($token->getUid(), $request);
 
         try {
             $url = $token->getFacebookLoginUrl($token->getAppId(), $token->getAppSecret(), $redirectUrl, $permissions);
@@ -143,11 +147,8 @@ class FacebookLoginUrlViewHelper extends AbstractViewHelper
      * @param int $tokenUid
      * @return string
      */
-    protected static function buildRedirectUrl(int $tokenUid): string
+    protected static function buildRedirectUrl(int $tokenUid, ?ServerRequestInterface $request = null): string
     {
-        return GeneralUtility::getIndpEnv('TYPO3_SITE_URL') . '?' . http_build_query([
-            'eID' => EidController::IDENTIFIER,
-            'token' => $tokenUid,
-        ]);
+        return OAuthCallbackUriBuilder::build($tokenUid, $request);
     }
 }

@@ -10,6 +10,7 @@ use Pixelant\PxaSocialFeed\Domain\Repository\TokenRepository;
 use Pixelant\PxaSocialFeed\Exception\FacebookObtainAccessTokenException;
 use Pixelant\PxaSocialFeed\Feed\Source\FacebookSource;
 use Pixelant\PxaSocialFeed\Provider\Facebook;
+use Pixelant\PxaSocialFeed\Utility\OAuthCallbackUriBuilder;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use TYPO3\CMS\Core\Database\ConnectionPool;
@@ -79,7 +80,7 @@ class EidController
             $fb = new Facebook([
                 'clientId' => $appId,
                 'clientSecret' => $appSecret,
-                'redirectUri' => $this->buildRedirectUrl($tokenUid),
+                'redirectUri' => $this->buildRedirectUrl($tokenUid, $request),
                 'graphApiVersion' => FacebookSource::GRAPH_VERSION,
             ]);
             $accessToken = $this->obtainAccessToken($fb, $request->getQueryParams()['code']);
@@ -221,11 +222,8 @@ class EidController
      * @param int $tokenUid
      * @return string
      */
-    protected function buildRedirectUrl(int $tokenUid): string
+    protected function buildRedirectUrl(int $tokenUid, ?ServerRequestInterface $request = null): string
     {
-        return GeneralUtility::getIndpEnv('TYPO3_SITE_URL') . '?' . http_build_query([
-            'eID' => EidController::IDENTIFIER,
-            'token' => $tokenUid,
-        ]);
+        return OAuthCallbackUriBuilder::build($tokenUid, $request);
     }
 }

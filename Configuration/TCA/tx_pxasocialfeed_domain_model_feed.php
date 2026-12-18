@@ -5,7 +5,7 @@ defined('TYPO3') or die();
 return (function () {
     $ll = 'LLL:EXT:pxa_social_feed/Resources/Private/Language/locallang_db.xlf:';
 
-    return [
+    $tca = [
         'ctrl' => [
             'title' => $ll . 'tx_pxasocialfeed_domain_model_feeds',
             'label' => 'title',
@@ -190,4 +190,11 @@ return (function () {
             'ignorePageTypeRestriction' => true,
         ],
     ];
+    if ((new \TYPO3\CMS\Core\Information\Typo3Version())->getMajorVersion() >= 14) {
+        unset($tca['ctrl']['searchFields']);
+        foreach (['post_date', 'small_image', 'external_identifier', 'update_date', 'media_type'] as $field) {
+            $tca['columns'][$field]['config']['searchable'] = false;
+        }
+    }
+    return $tca;
 })();

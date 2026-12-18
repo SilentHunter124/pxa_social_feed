@@ -62,6 +62,10 @@ final class MigratePluginUpdate implements UpgradeWizardInterface
 
     private function getRecords(): array
     {
+        $connection = $this->connectionPool->getConnectionForTable('tt_content');
+        if (!$connection->createSchemaManager()->introspectTable('tt_content')->hasColumn('list_type')) {
+            return [];
+        }
         $queryBuilder = $this->connectionPool->getQueryBuilderForTable('tt_content');
         // Include hidden, deleted and workspace records so they remain usable after restoration.
         $queryBuilder->getRestrictions()->removeAll();

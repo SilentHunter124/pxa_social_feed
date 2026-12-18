@@ -29,7 +29,7 @@ class ParseMessageViewHelper extends AbstractViewHelper
     /**
      * Arguments initializations
      */
-    public function initializeArguments()
+    public function initializeArguments(): void
     {
         $this->registerArgument('message', 'string', 'Feed message', false, '');
         $this->registerArgument('type', 'integer', 'Feed type', true);

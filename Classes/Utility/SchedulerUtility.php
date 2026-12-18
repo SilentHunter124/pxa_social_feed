@@ -105,4 +105,14 @@ class SchedulerUtility
 
         return $info;
     }
+    public function populateConfigurationItems(array &$parameters): void
+    {
+        $rows = GeneralUtility::makeInstance(ConnectionPool::class)
+            ->getConnectionForTable('tx_pxasocialfeed_domain_model_configuration')
+            ->select(['uid', 'name'], 'tx_pxasocialfeed_domain_model_configuration')->fetchAllAssociative();
+        foreach ($rows as $row) {
+            $parameters['items'][] = ['label' => $row['name'], 'value' => (int)$row['uid']];
+        }
+    }
+
 }

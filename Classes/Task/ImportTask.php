@@ -183,4 +183,26 @@ class ImportTask extends AbstractTask
     {
         $this->runAllConfigurations = $runAllConfigurations;
     }
+    public function getTaskParameters(): array
+    {
+        return [
+            'pxasocialfeed_configs' => implode(',', $this->configurations),
+            'pxasocialfeed_run_all_configs' => (int)$this->runAllConfigurations,
+            'pxasocialfeed_receiver_email' => $this->receiverEmail,
+            'pxasocialfeed_sender_email' => $this->senderEmail,
+        ];
+    }
+
+    public function setTaskParameters(array $parameters): void
+    {
+        $configurations = $parameters['configurations'] ?? $parameters['pxasocialfeed_configs'] ?? [];
+        if (!is_array($configurations)) {
+            $configurations = GeneralUtility::intExplode(',', (string)$configurations, true);
+        }
+        $this->configurations = array_values(array_unique(array_filter(array_map('intval', $configurations), static fn(int $uid): bool => $uid > 0)));
+        $this->runAllConfigurations = (bool)($parameters['runAllConfigurations'] ?? $parameters['pxasocialfeed_run_all_configs'] ?? false);
+        $this->receiverEmail = (string)($parameters['receiverEmail'] ?? $parameters['pxasocialfeed_receiver_email'] ?? '');
+        $this->senderEmail = (string)($parameters['senderEmail'] ?? $parameters['pxasocialfeed_sender_email'] ?? '');
+    }
+
 }

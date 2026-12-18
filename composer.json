@@ -18,21 +18,21 @@
   ],
   "require": {
     "php": "^8.2",
-    "typo3/cms-backend": "^13.4",
-    "typo3/cms-core": "^13.4",
-    "typo3/cms-extbase": "^13.4",
-    "typo3/cms-fluid": "^13.4",
-    "typo3/cms-frontend": "^13.4",
-    "typo3/cms-scheduler": "^13.4",
+    "typo3/cms-backend": "^13.4 || ^14.3",
+    "typo3/cms-core": "^13.4 || ^14.3",
+    "typo3/cms-extbase": "^13.4 || ^14.3",
+    "typo3/cms-fluid": "^13.4 || ^14.3",
+    "typo3/cms-frontend": "^13.4 || ^14.3",
+    "typo3/cms-scheduler": "^13.4 || ^14.3",
     "league/oauth2-facebook": "^2.3",
-    "typo3/cms-install": "^13.4",
+    "typo3/cms-install": "^13.4 || ^14.3",
     "league/oauth2-client": "^2.8"
   },
   "require-dev": {
     "typo3/testing-framework": "^9.7",
     "phpunit/phpunit": "^11.5",
     "typo3/coding-standards": "^0.9",
-    "typo3/cms-fluid-styled-content": "^13.4"
+    "typo3/cms-fluid-styled-content": "^13.4 || ^14.3"
   },
   "autoload-dev": {
     "psr-4": {
@@ -61,7 +61,11 @@
   "extra": {
     "typo3/cms": {
       "extension-key": "pxa_social_feed",
-      "web-dir": ".Build/Web"
+      "web-dir": ".Build/Web",
+      "version": "5.0.0-dev",
+      "Package": {
+        "providesPackages": []
+      }
     }
   }
 }

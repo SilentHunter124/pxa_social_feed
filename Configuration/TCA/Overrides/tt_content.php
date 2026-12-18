@@ -24,8 +24,13 @@ $GLOBALS['TCA']['tt_content']['types']['pxasocialfeed_showfeed']['showitem'] = '
     --div--;LLL:EXT:core/Resources/Private/Language/Form/locallang_tabs.xlf:extended
 ';
 $GLOBALS['TCA']['tt_content']['types']['pxasocialfeed_showfeed']['previewRenderer'] = SocialFeedPreviewRenderer::class;
-ExtensionManagementUtility::addPiFlexFormValue(
-    '*',
-    'FILE:EXT:pxa_social_feed/Configuration/FlexForm/SocialFeed.xml',
-    'pxasocialfeed_showfeed'
-);
+if ((new \TYPO3\CMS\Core\Information\Typo3Version())->getMajorVersion() >= 14) {
+    $GLOBALS['TCA']['tt_content']['types']['pxasocialfeed_showfeed']['columnsOverrides']['pi_flexform']['config']['ds']
+        = 'FILE:EXT:pxa_social_feed/Configuration/FlexForm/SocialFeed.xml';
+} else {
+    ExtensionManagementUtility::addPiFlexFormValue(
+        '*',
+        'FILE:EXT:pxa_social_feed/Configuration/FlexForm/SocialFeed.xml',
+        'pxasocialfeed_showfeed'
+    );
+}

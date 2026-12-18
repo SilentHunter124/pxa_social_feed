@@ -7,16 +7,24 @@ permissions:
 
 jobs:
   test:
-    name: TYPO3 13.4 / PHP ${{ matrix.php }} / ${{ matrix.dependencies }}
+    name: TYPO3 ${{ matrix.typo3 }} / PHP ${{ matrix.php }} / ${{ matrix.dependencies }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
+        typo3: ['13.4', '14.3']
         php: ['8.2', '8.3', '8.4', '8.5']
         dependencies: [highest]
         include:
-          - php: '8.2'
+          - typo3: '13.4'
+            php: '8.2'
             dependencies: lowest
+          - typo3: '14.3'
+            php: '8.2'
+            dependencies: lowest
+          - typo3: '14.3'
+            php: '8.6'
+            dependencies: highest
     steps:
       - uses: actions/checkout@v4
       - uses: shivammathur/setup-php@v2
@@ -28,7 +36,7 @@ jobs:
       - name: Validate package metadata
         run: composer validate --strict
       - name: Install dependencies
-        run: composer update --prefer-dist --no-progress ${{ matrix.dependencies == 'lowest' && '--prefer-lowest --prefer-stable' || '' }}
+        run: composer update --with "typo3/cms-core:^${{ matrix.typo3 }}" --prefer-dist --no-progress ${{ matrix.dependencies == 'lowest' && '--prefer-lowest --prefer-stable' || '' }}
       - name: Run checks
         run: composer tests:all
 

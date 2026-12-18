@@ -28,12 +28,14 @@ defined('TYPO3') or die();
 
     // @codingStandardsIgnoreStart
     // Import task
-    $GLOBALS['TYPO3_CONF_VARS']['SC_OPTIONS']['scheduler']['tasks'][\Pixelant\PxaSocialFeed\Task\ImportTask::class] = [
-        'extension'        => 'pxa_social_feed',
-        'title' => $ll . 'task.import.name',
-        'description' => $ll . 'task.import.description',
-        'additionalFields' => \Pixelant\PxaSocialFeed\Task\ImportTaskAdditionalFieldProvider::class,
-    ];
+    if ((new \TYPO3\CMS\Core\Information\Typo3Version())->getMajorVersion() < 14) {
+        $GLOBALS['TYPO3_CONF_VARS']['SC_OPTIONS']['scheduler']['tasks'][\Pixelant\PxaSocialFeed\Task\ImportTask::class] = [
+            'extension'        => 'pxa_social_feed',
+            'title' => $ll . 'task.import.name',
+            'description' => $ll . 'task.import.description',
+            'additionalFields' => \Pixelant\PxaSocialFeed\Task\ImportTaskAdditionalFieldProvider::class,
+        ];
+    }
 
     \TYPO3\CMS\Core\Utility\ExtensionManagementUtility::addTypoScriptSetup(
         'module.tx_pxasocialfeed.persistence.storagePid = 0'

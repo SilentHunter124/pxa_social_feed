@@ -18,6 +18,7 @@ use Pixelant\PxaSocialFeed\Service\Task\ImportFeedsTaskService;
 use Pixelant\PxaSocialFeed\Utility\ConfigurationUtility;
 use Psr\Http\Message\ResponseInterface;
 use TYPO3\CMS\Backend\Routing\UriBuilder as BackendUriBuilder;
+use TYPO3\CMS\Backend\Template\Components\Menu\MenuItem;
 use TYPO3\CMS\Backend\Template\ModuleTemplate;
 use TYPO3\CMS\Backend\Template\ModuleTemplateFactory;
 use TYPO3\CMS\Core\Database\ConnectionPool;
@@ -26,12 +27,12 @@ use TYPO3\CMS\Core\Page\PageRenderer;
 use TYPO3\CMS\Core\Type\ContextualFeedbackSeverity;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\CMS\Core\View\ViewInterface;
-use TYPO3\CMS\Extbase\Annotation as Extbase;
 use TYPO3\CMS\Extbase\Mvc\Controller\ActionController;
 use TYPO3\CMS\Extbase\Mvc\Web\Routing\UriBuilder;
 use TYPO3\CMS\Extbase\Persistence\PersistenceManagerInterface;
 use TYPO3\CMS\Extbase\Persistence\QueryResultInterface;
 use TYPO3\CMS\Extbase\Utility\LocalizationUtility;
+use TYPO3\CMS\Extbase\Validation\Validator\ConjunctionValidator;
 
 /***************************************************************
  *
@@ -194,7 +195,6 @@ class AdministrationController extends ActionController
      *
      * @param Token $tokenToEdit
      */
-    #[Extbase\Validate(['validator' => TokenValidator::class, 'param' => 'tokenToEdit'])]
     public function updateTokenAction(Token $tokenToEdit): RedirectResponse
     {
         $isNew = $tokenToEdit->getUid() === null;
@@ -289,7 +289,6 @@ class AdministrationController extends ActionController
      *
      * @param Configuration $configuration
      */
-    #[Extbase\Validate(['validator' => ConfigurationValidator::class, 'param' => 'configuration'])]
     public function updateConfigurationAction(Configuration $configuration): RedirectResponse
     {
         $isNew = $configuration->getUid() === null;
@@ -421,6 +420,27 @@ class AdministrationController extends ActionController
         return LocalizationUtility::translate($key, 'PxaSocialFeed', $arguments);
     }
 
+    public function initializeUpdateTokenAction(): void
+    {
+        $this->addActionValidator('tokenToEdit', TokenValidator::class);
+    }
+
+    public function initializeUpdateConfigurationAction(): void
+    {
+        $this->addActionValidator('configuration', ConfigurationValidator::class);
+    }
+
+    private function addActionValidator(string $argumentName, string $validatorClass): void
+    {
+        $argument = $this->arguments->getArgument($argumentName);
+        $validators = GeneralUtility::makeInstance(ConjunctionValidator::class);
+        if ($argument->getValidator() !== null) {
+            $validators->addValidator($argument->getValidator());
+        }
+        $validators->addValidator($this->validatorResolver->createValidator($validatorClass));
+        $argument->setValidator($validators);
+    }
+
     /**
      * create BE menu
      */
@@ -436,7 +456,7 @@ class AdministrationController extends ActionController
         $actions = [ 'index', 'editConfiguration', 'editToken' ];
 
         foreach ($actions as $action) {
-            $item = $menu->makeMenuItem()
+            $item = GeneralUtility::makeInstance(MenuItem::class)
                 ->setTitle($this->translate($action . 'Action'))
                 ->setHref($uriBuilder->reset()->uriFor($action, [], 'Administration'))
                 ->setActive($this->request->getControllerActionName() === $action);
