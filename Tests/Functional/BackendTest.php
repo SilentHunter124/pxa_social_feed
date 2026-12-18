@@ -22,7 +22,7 @@ final class BackendTest extends FunctionalTestCase
 {
     protected array $coreExtensionsToLoad = ['extbase', 'fluid', 'frontend', 'scheduler', 'install'];
     protected array $testExtensionsToLoad = ['pixelant/pxa-social-feed'];
-    protected array $configurationToUse = [
+    protected array $configurationToUseInTestInstance = [
         'EXTENSIONS' => ['pxa_social_feed' => ['editorRestriction' => false]],
     ];
 

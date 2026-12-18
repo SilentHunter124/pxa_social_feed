@@ -21,7 +21,7 @@ final class ControllerValidationTest extends FunctionalTestCase
 {
     protected array $coreExtensionsToLoad = ['extbase', 'fluid', 'frontend', 'scheduler', 'install'];
     protected array $testExtensionsToLoad = ['pixelant/pxa-social-feed'];
-    protected array $configurationToUse = ['EXTENSIONS' => ['pxa_social_feed' => ['editorRestriction' => false]]];
+    protected array $configurationToUseInTestInstance = ['EXTENSIONS' => ['pxa_social_feed' => ['editorRestriction' => false]]];
 
     public static function submissions(): array
     {
