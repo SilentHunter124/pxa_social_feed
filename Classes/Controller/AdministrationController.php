@@ -318,26 +318,22 @@ class AdministrationController extends ActionController
     }
 
     /**
-     * Delete configuration and feed items
+     * Only delete empty configurations
      *
      * @param Configuration $configuration
      */
     public function deleteConfigurationAction(Configuration $configuration): RedirectResponse
     {
-        // Remove all feeds
-        $feeds = $this->feedRepository->findByConfiguration($configuration);
-
-        foreach ($feeds as $feed) {
-            $this->feedRepository->remove($feed);
+        if ($this->feedRepository->findByConfiguration($configuration)->count() > 0) {
+            $this->addFlashMessage(
+                $this->translate('configuration_has_posts'),
+                '',
+                ContextualFeedbackSeverity::WARNING,
+            );
+        } else {
+            $this->configurationRepository->remove($configuration);
+            $this->addFlashMessage($this->translate('action_delete'));
         }
-
-        $this->configurationRepository->remove($configuration);
-
-        $this->addFlashMessage(
-            $this->translate('action_delete'),
-            '',
-            ContextualFeedbackSeverity::WARNING,
-        );
 
         return new RedirectResponse($this->uriBuilder->reset()->uriFor('index', [], 'Administration', 'PxaSocialFeed'));
     }

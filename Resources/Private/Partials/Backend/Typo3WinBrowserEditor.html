@@ -4,19 +4,9 @@
         <div class="t3-form-controls">
             <f:form.textfield property="storage" class="form-control" data="{identifier: 'feeds-storage-input', insert-target: ''}"/>
             <div class="help-block">
-                <a href="#" class="btn btn-default" data-identifier="browse-feeds-storage" >
-                    <span class="t3js-icon icon icon-size-small icon-state-default icon-mimetypes-x-content-text"
-                          data-identifier="mimetypes-x-content-text">
-                        <span class="icon-markup">
-                            <span class="t3js-icon icon icon-size-small icon-state-default icon-apps-pagetree-page-default">
-                                <span class="icon-markup">
-                                    <f:image src="EXT:core/Resources/Public/Icons/T3Icons/svgs/apps/apps-pagetree-page-default.svg"/>
-                                </span>
-                            </span>
-                        </span>
-                    </span>
-                    <span><f:translate key="pxasocialfeed_module.labels.pages"/></span>
-                </a>
+                <button type="button" class="btn btn-default" data-identifier="browse-feeds-storage">
+                    <f:translate key="module.browse_storage"/>
+                </button>
 
                 <table class="table table-white">
                     <tbody>

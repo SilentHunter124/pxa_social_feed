@@ -2,7 +2,23 @@
 
 ## 5.0.0 — Unreleased
 
+### Breaking change — Meta OAuth redirect URI
+
+Facebook and Instagram integrations using Meta OAuth on TYPO3 13.4 or 14.3
+must register the [new callback URI](Documentation/Meta-OAuth-upgrade.md)
+before the next login or token renewal. The old `&token=…` callback is rejected.
+Existing valid tokens remain usable.
+
 ### Changed
+
+- Block deletion of feed configurations that still have visible or hidden
+  posts. Empty configurations can still be removed. Existing deleted records
+  are not restored automatically.
+- Use the TYPO3 page browser on both Core versions without importing removed
+  Bootstrap exports. Successful Meta logins notify the token list using a
+  same-origin BroadcastChannel and close the login window.
+
+- Renew page tokens in place and protect parent tokens referenced through page configurations.
 
 - Support TYPO3 14.3 LTS alongside 13.4 and add PHP 8.6 to the TYPO3 14 test matrix.
 - Use Fluid 5-compatible ViewHelpers, the typed record API in backend previews,

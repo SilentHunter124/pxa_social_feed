@@ -16,6 +16,7 @@ use Psr\Http\Message\ServerRequestInterface;
 use TYPO3\CMS\Core\Database\ConnectionPool;
 use TYPO3\CMS\Core\Http\HtmlResponse;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
+use TYPO3\CMS\Core\Utility\PathUtility;
 
 /**
  * Class EidController
@@ -43,33 +44,37 @@ class EidController
     public function addFbAccessTokenAction(ServerRequestInterface $request): ResponseInterface
     {
         $query = $request->getQueryParams();
-        $tokenUid = filter_var($query['token'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
-        if ($tokenUid === false || !is_string($query['code'] ?? null) || $query['code'] === '') {
-            return new HtmlResponse('Missing token or authorization code.', 400);
+        if (!is_string($query['code'] ?? null) || $query['code'] === '') {
+            return new HtmlResponse('Missing authorization code.', 400);
         }
         if (session_status() !== PHP_SESSION_ACTIVE) {
             session_start();
         }
-        if (!$this->consumeState($query, $tokenUid)) {
+        $tokenUid = $this->consumeState($query);
+        if ($tokenUid === null) {
             return new HtmlResponse('Invalid or expired OAuth state. Start token generation again in the backend.', 400);
         }
-        return $this->processRequest($request, new HtmlResponse(''));
+        return $this->processRequest($request, new HtmlResponse(''), $tokenUid);
     }
 
-    protected function consumeState(array $query, int $tokenUid): bool
+    protected function consumeState(array $query): ?int
     {
-        $expected = $_SESSION['pxa_social_feed_oauth'][$tokenUid] ?? null;
         $state = $query['state'] ?? null;
-        if (!is_string($expected) || $expected === '' || !is_string($state) || !hash_equals($expected, $state)) {
-            return false;
+        $pending = $_SESSION['pxa_social_feed_oauth'] ?? [];
+        if (isset($query['token']) || !is_string($state) || $state === '' || !is_array($pending)) {
+            return null;
         }
-        unset($_SESSION['pxa_social_feed_oauth'][$tokenUid]);
-        return true;
+        foreach ($pending as $uid => $expected) {
+            if (is_int($uid) && $uid > 0 && is_string($expected) && hash_equals($expected, $state)) {
+                unset($_SESSION['pxa_social_feed_oauth'][$uid]);
+                return $uid;
+            }
+        }
+        return null;
     }
 
-    protected function processRequest(ServerRequestInterface $request, ResponseInterface $response): ResponseInterface
+    protected function processRequest(ServerRequestInterface $request, ResponseInterface $response, int $tokenUid): ResponseInterface
     {
-        $tokenUid = (int)$request->getQueryParams()['token'];
         $credentials = $this->getTokenAppIdAndSecret($tokenUid);
         $appId = $credentials['app_id'] ?? '';
         $appSecret = $credentials['app_secret'] ?? '';
@@ -107,8 +112,6 @@ class EidController
         int $tokenUid,
         ResponseInterface $response
     ): void {
-        $content = [];
-
         // Exchanges a short-lived access token for a long-lived one
         try {
             $accessToken = $fb->getLongLivedAccessToken($accessToken->getToken());
@@ -122,28 +125,15 @@ class EidController
             throw $accessTokenException;
         }
 
-        $this->tokenRepository->updateAccessToken($tokenUid, (string)$accessToken);
-        $this->tokenRepository->removeAllPageTokensByParentToken($tokenUid);
+        $pages = $fb->getLongLivePageTokens('me', $accessToken);
+        $this->tokenRepository->renewFacebookTokens($tokenUid, (string)$accessToken, $pages);
 
-        foreach ($fb->getLongLivePageTokens('me', $accessToken) as $page) {
-            $pageAccessToken = [
-                'app_id' => $fb->getClientId(),
-                'app_secret' => $fb->getClientSecret(),
-                'access_token' => $page->getAccessToken(),
-                'parent_token' => $tokenUid,
-                'fb_social_id' => $page->getId(),
-                'name' => $page->getName(),
-                'hidden' => 0,
-            ];
-
-            $this->tokenRepository->addPageToken($pageAccessToken);
-        }
-
-        $content[] = '<p>Token was updated. <b>You can close this window</b>.</p>';
-
-        $content = '<div style="padding: 10px;background: #79A547;">' . implode('', $content) . '</div>';
-        $content .= '<script>window.opener.location.reload();close();</script>';
-
+        $asset = 'EXT:pxa_social_feed/Resources/Public/JavaScript/oauth-complete.js';
+        $script = method_exists(PathUtility::class, 'getSystemResourceUri')
+            ? (string)PathUtility::getSystemResourceUri($asset)
+            : PathUtility::getPublicResourceWebPath($asset);
+        $content = '<p>Token saved. If this window stays open, close it and refresh the token list in TYPO3.</p>';
+        $content .= '<script src="' . htmlspecialchars($script, ENT_QUOTES, 'UTF-8') . '" data-token-uid="' . $tokenUid . '"></script>';
         $response->getBody()->write($content);
     }
 

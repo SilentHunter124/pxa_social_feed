@@ -6,6 +6,10 @@ This guide covers the upgrade to TYPO3 13.4 with PHP **8.2–8.5**. For the subs
 TYPO3 11/12 remain on the existing 4.x line. This development branch is not a
 published release.
 
+**Breaking change for Meta OAuth on both TYPO3 versions.** Before deployment,
+[register the new redirect URI](Meta-OAuth-upgrade.md) for Facebook and Instagram
+logins. Existing valid tokens remain usable.
+
 ## Upgrade an existing site
 
 ### Preparation and deployment

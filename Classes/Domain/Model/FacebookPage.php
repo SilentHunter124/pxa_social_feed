@@ -44,10 +44,10 @@ class FacebookPage
     {
         $this->accessToken = (string)($data['access_token'] ?? '');
         $this->category = (string)($data['category'] ?? '');
-        $this->categoryList = is_array($data['category_list']) ? $data['category_list'] : [];
+        $this->categoryList = is_array($data['category_list'] ?? null) ? $data['category_list'] : [];
         $this->name = (string)($data['name'] ?? '');
         $this->id = (string)($data['id'] ?? '');
-        $this->tasks = is_array($data['tasks']) ? $data['tasks'] : [];
+        $this->tasks = is_array($data['tasks'] ?? null) ? $data['tasks'] : [];
     }
 
     public function getAccessToken(): string

@@ -64,6 +64,11 @@ There is a button called "Copy fallback URL for facebook settings." which will c
 
    Redirect url
 
+Copy the URL displayed in the current backend. It ends in
+``/?eID=pxa_social_feed_fb_access_token`` without a token number.
+For expired credentials, generate a new access token on the existing record
+and grant access to the same pages. Keep the existing feed configuration.
+
 .. figure:: /Images/AdministratorManual/FacebookLogin.png
    :class: with-shadow
    :alt: Backend view

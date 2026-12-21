@@ -20,7 +20,7 @@ final class OAuthLoginTest extends TestCase
         $token = new Token();
         $token->_setProperty('uid', 7);
         $token->getFb('cached-client', 'cached-secret');
-        $redirect = 'https://example.test/subdirectory/?eID=pxa_social_feed_fb_access_token&token=7';
+        $redirect = 'https://example.test/subdirectory/?eID=pxa_social_feed_fb_access_token';
         try {
             $url = $token->getFacebookLoginUrl('current-client', 'current-secret', $redirect, ['pages_show_list']);
             parse_str(parse_url($url, PHP_URL_QUERY), $query);

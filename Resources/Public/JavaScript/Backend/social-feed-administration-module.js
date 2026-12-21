@@ -2,7 +2,7 @@ import DocumentService from '@typo3/core/document-service.js';
 import Modal from '@typo3/backend/modal.js';
 import Notification from '@typo3/backend/notification.js';
 import Severity from '@typo3/backend/severity.js';
-import { Tab, Tooltip } from 'bootstrap';
+import 'bootstrap';
 
 class SocialFeedAdministrationModule {
   constructor() {
@@ -41,7 +41,19 @@ class SocialFeedAdministrationModule {
     this.root.querySelectorAll('.facebook-login-link').forEach((link) => {
       link.addEventListener('click', (event) => {
         event.preventDefault();
-        window.open(link.href, 'Facebook login', 'width=800,height=800');
+        this.loginChannel?.close();
+        const refresh = this.root.querySelector('.pxa-token-refresh');
+        if (window.BroadcastChannel && refresh && link.dataset.tokenUid) {
+          const channel = new window.BroadcastChannel('pxa-social-login-' + link.dataset.tokenUid);
+          this.loginChannel = channel;
+          channel.onmessage = ({ data }) => {
+            if (data === 'saved') {
+              channel.close();
+              window.location.assign(refresh.href);
+            }
+          };
+        }
+        window.open(link.href, '_blank', 'noopener,width=800,height=800');
       });
     });
 
@@ -57,16 +69,6 @@ class SocialFeedAdministrationModule {
           }
         }
       });
-    });
-
-    this.root.querySelectorAll('#tabs a').forEach((link) => {
-      link.addEventListener('click', (event) => {
-        event.preventDefault();
-        Tab.getOrCreateInstance(link).show();
-      });
-    });
-    this.root.querySelectorAll('[data-bs-toggle="tooltip"]').forEach((element) => {
-      Tooltip.getOrCreateInstance(element);
     });
 
     this.root.querySelector('[data-identifier="browse-feeds-storage"]')?.addEventListener('click', (event) => {

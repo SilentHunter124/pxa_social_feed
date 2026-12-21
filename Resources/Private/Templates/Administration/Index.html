@@ -10,10 +10,10 @@
         <div id="tokens-confs">
             <ul id="tabs" class="nav nav-tabs" role="tablist">
                 <li class="nav-item" role="presentation">
-                    <a id="configurations-tab" class="nav-link tab-switch{f:if(condition: activeTokenTab, else: ' active')}" href="#configurations" data-bs-toggle="tab" role="tab" aria-controls="configurations" aria-selected="{f:if(condition: activeTokenTab, then: 'false', else: 'true')}"><f:translate key="module.configurations"/></a>
+                    <a id="configurations-tab" class="nav-link tab-switch{f:if(condition: activeTokenTab, else: ' active')}" href="#configurations" data-typo3-tab="#configurations" data-bs-toggle="tab" role="tab" aria-controls="configurations" aria-selected="{f:if(condition: activeTokenTab, then: 'false', else: 'true')}"><f:translate key="module.configurations"/></a>
                 </li>
                 <li class="nav-item" role="presentation">
-                    <a id="tokens-tab" class="nav-link tab-switch{f:if(condition: isTokensValid, else: ' has-validation-error')}{f:if(condition: activeTokenTab, then: ' active')}" href="#tokens" data-bs-toggle="tab" role="tab" aria-controls="tokens" aria-selected="{f:if(condition: activeTokenTab, then: 'true', else: 'false')}"><f:translate key="module.tokens"/></a>
+                    <a id="tokens-tab" class="nav-link tab-switch{f:if(condition: isTokensValid, else: ' has-validation-error')}{f:if(condition: activeTokenTab, then: ' active')}" href="#tokens" data-typo3-tab="#tokens" data-bs-toggle="tab" role="tab" aria-controls="tokens" aria-selected="{f:if(condition: activeTokenTab, then: 'true', else: 'false')}"><f:translate key="module.tokens"/></a>
                 </li>
             </ul>
 

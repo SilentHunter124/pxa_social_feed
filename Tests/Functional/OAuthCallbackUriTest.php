@@ -47,8 +47,9 @@ final class OAuthCallbackUriTest extends FunctionalTestCase
             Environment::getPublicPath() . $script,
             Environment::getPublicPath(),
         ));
+        self::assertSame(OAuthCallbackUriBuilder::build(7, $request), OAuthCallbackUriBuilder::build(98, $request));
         self::assertSame(
-            'https://' . $host . $prefix . '/?eID=pxa_social_feed_fb_access_token&token=7',
+            'https://' . $host . $prefix . '/?eID=pxa_social_feed_fb_access_token',
             OAuthCallbackUriBuilder::build(7, $request),
         );
     }

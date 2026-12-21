@@ -2,7 +2,7 @@
       xmlns:pxa="http://typo3.org/ns/Pixelant/PxaSocialFeed/ViewHelpers"
       data-namespace-typo3-fluid="true">
 
-    <li class="social-feed-item social-feed-{feed.configuration.token.type}" data-posturl="{feed.postUrl}">
+    <li class="social-feed-item social-feed-{feed.type}" data-posturl="{feed.postUrl}">
 				<h3 class="social-feed-title">{feed.title}</h3>
 
         <f:variable name="imageStyle" value="" />
@@ -11,7 +11,7 @@
         </f:if>
         <div class="social-feed-image-container{f:if(else: ' no-image', condition: feed.falMedia)}" style="{imageStyle}">
           <div class="social-feed-information">
-                <f:image src="EXT:pxa_social_feed/Resources/Public/Icons/type-{feed.configuration.token.type}-icon.svg" class="social-feed-icon" alt="social icon" />
+                <f:image src="EXT:pxa_social_feed/Resources/Public/Icons/type-{feed.type}-icon.svg" class="social-feed-icon" alt="social icon" />
                 <span class="social-feed-date">{feed.postDate -> f:format.date(format: settings.dateFormat)}</span>
             </div>
             <f:if condition="{settings.loadLikesCount}">
@@ -22,7 +22,7 @@
             </f:if>
         </div>
         <p class="social-feed-message">
-            <f:format.raw>{feed.decodedMessage -> pxa:parseMessage(type: feed.configuration.token.type) -> f:format.nl2br()}</f:format.raw>
+            <f:format.raw>{feed.decodedMessage -> pxa:parseMessage(type: feed.type) -> f:format.nl2br()}</f:format.raw>
         </p>
     </li>
 </html>

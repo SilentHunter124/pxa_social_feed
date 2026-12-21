@@ -9,8 +9,10 @@ use League\OAuth2\Client\Token\AccessToken;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Pixelant\PxaSocialFeed\Controller\AdministrationController;
+use Pixelant\PxaSocialFeed\Domain\Model\FacebookPage;
 use Pixelant\PxaSocialFeed\Domain\Model\Token;
 use Pixelant\PxaSocialFeed\Domain\Repository\BackendUserGroupRepository;
+use Pixelant\PxaSocialFeed\Domain\Repository\ConfigurationRepository;
 use Pixelant\PxaSocialFeed\Domain\Repository\TokenRepository;
 use Pixelant\PxaSocialFeed\Provider\Facebook;
 use Pixelant\PxaSocialFeed\Task\ImportTaskAdditionalFieldProvider;
@@ -130,6 +132,48 @@ final class BackendTest extends FunctionalTestCase
                 }
             }
         }
+    }
+
+    #[Test]
+    public function renewalKeepsPageReferencesAcrossRepeatedLoginsAndRollsBackInvalidResponses(): void
+    {
+        $repository = $this->get(TokenRepository::class);
+        $table = 'tx_pxasocialfeed_domain_model_token';
+        $db = $this->get(ConnectionPool::class)->getConnectionForTable($table);
+        $db->insert($table, ['uid' => 1, 'type' => Token::FACEBOOK]);
+        $db->insert($table, ['uid' => 2, 'type' => Token::FACEBOOK]);
+        $page = ['type' => Token::FACEBOOK_PAGE, 'fb_social_id' => '123', 'access_token' => 'old'];
+        $db->insert($table, ['uid' => 3, 'parent_token' => 1, 'hidden' => 1, 'pid' => 17] + $page);
+        $db->insert($table, ['uid' => 4, 'parent_token' => 2] + $page);
+        $db->insert($table, ['uid' => 5, 'parent_token' => 1, 'deleted' => 1] + $page);
+        $db->insert('tx_pxasocialfeed_domain_model_configuration', ['uid' => 1, 'token' => 3, 'hidden' => 1]);
+        foreach (['first', 'second'] as $value) {
+            $repository->renewFacebookTokens(1, $value, [
+                new FacebookPage(['id' => '123', 'access_token' => $value, 'name' => 'Renamed']),
+                new FacebookPage(['id' => '456', 'access_token' => 'new']),
+            ]);
+        }
+        try {
+            $repository->renewFacebookTokens(1, 'invalid', [
+                new FacebookPage(['id' => '123', 'access_token' => 'invalid']),
+                new FacebookPage([]),
+            ]);
+            self::fail('Expected invalid page to abort renewal');
+        } catch (\UnexpectedValueException) {
+        }
+        $query = $db->createQueryBuilder();
+        $query->getRestrictions()->removeAll();
+        $rows = $query->select('uid', 'access_token', 'hidden', 'pid', 'name')->from($table)->executeQuery()->fetchAllAssociativeIndexed();
+        self::assertCount(6, $rows);
+        self::assertSame('second', $rows[1]['access_token']);
+        self::assertSame('second', $rows[3]['access_token']);
+        self::assertSame('Renamed', $rows[3]['name']);
+        self::assertSame(1, (int)$rows[3]['hidden']);
+        self::assertSame(17, (int)$rows[3]['pid']);
+        self::assertSame('old', $rows[4]['access_token']);
+        self::assertSame('old', $rows[5]['access_token']);
+        $references = $this->get(ConfigurationRepository::class)->findConfigurationByToken($repository->findByUid(1));
+        self::assertSame(1, $references->getFirst()?->getUid());
     }
 
     #[Test]

@@ -69,7 +69,11 @@ class ConfigurationRepository extends AbstractBackendRepository
     {
         $query = $this->createQuery();
 
-        $query->matching($query->equals('token', $token));
+        $query->getQuerySettings()->setIgnoreEnableFields(true);
+        $query->matching($query->logicalOr(
+            $query->equals('token', $token),
+            $query->equals('token.parentToken', $token),
+        ));
 
         return $query->execute();
     }

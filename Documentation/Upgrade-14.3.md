@@ -5,6 +5,10 @@ tested with both Core lines; PHP 8.6 is additionally tested with TYPO3 14.3.
 Use the current security patch of the selected Core and PHP versions. This branch
 is not a published extension release.
 
+**Breaking change for Meta OAuth on both TYPO3 versions.** Before deployment,
+[register the new redirect URI](Meta-OAuth-upgrade.md) for Facebook and Instagram
+logins. Existing valid tokens remain usable.
+
 ## Preparation
 
 1. Upgrade an existing site to TYPO3 13.4 first. Complete its Core wizards and the
@@ -84,9 +88,19 @@ until the Core migration has finished and every task has been checked.
 - Token and configuration saves keep their custom validators in both Core lines.
   Validation is configured through action initialization instead of deprecated
   method attributes.
-- OAuth generation and exchange derive the same callback URI from normalized
-  PSR-7 request data. Existing tokens are retained. If a provider requires a new
-  login, start it in the upgraded backend and check its app callback allowlist.
+- On both TYPO3 13 and 14, register the exact redirect shown in the token
+  editor in Meta's Valid OAuth Redirect URIs before renewing credentials.
+  For a root installation use `https://example.org/?eID=pxa_social_feed_fb_access_token`.
+  Preserve the site's host, port and path prefix. Remove the old token-specific
+  URLs after switching all installations. Restart any login already in progress.
+  The session maps the single-use OAuth state to the token.
+- Renew the existing parent token and grant access to the same pages. Returned
+  pages keep their record IDs, visibility and configuration links. Pages omitted
+  by Meta keep their previous credentials and may need a new grant. If a link
+  was already broken, edit the configuration, select the correct page token,
+  save and verify the import. No database counter changes are needed.
+  Custom overrides of `processRequest()` must accept the third argument
+  `int $tokenUid`. Overrides of `consumeState()` now return the UID or null.
   Existing custom overrides of `buildRedirectUrl()` must accept its optional
   PSR-7 request argument.
 - Package metadata is available in Composer for TYPO3 14. `ext_emconf.php` remains

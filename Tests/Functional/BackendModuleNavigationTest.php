@@ -180,6 +180,11 @@ final class BackendModuleNavigationTest extends FunctionalTestCase
         $html = (string)$response->getBody();
         $expected = ['index' => 'id="tokens-confs"', 'editToken' => 'tokenToEdit', 'editConfiguration' => $records ? 'feeds-storage-input' : 'No tokens were found'];
         self::assertStringContainsString($expected[$action], $html);
+        if ($action === 'editConfiguration' && $records) {
+            self::assertMatchesRegularExpression('/data-browser-url="[^"]+"/', $html);
+            self::assertStringContainsString('data-identifier="browse-feeds-storage"', $html);
+            self::assertStringContainsString('social-feed-administration-module.js', $html);
+        }
         if ($action === 'index') {
             self::assertStringNotContainsString('fixture-navigation-key', $html);
         }

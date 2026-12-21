@@ -32,11 +32,13 @@ final class EidControllerTest extends UnitTestCase
     {
         $controller = $this->getAccessibleMock(EidController::class, null, [], '', false);
         $_SESSION['pxa_social_feed_oauth'][7] = 'unguessable-state';
-        self::assertFalse($controller->_call('consumeState', ['state' => 'wrong'], 7));
-        self::assertFalse($controller->_call('consumeState', ['state' => 'unguessable-state'], 8));
-        self::assertFalse($controller->_call('consumeState', ['state' => ['unguessable-state']], 7));
-        self::assertTrue($controller->_call('consumeState', ['state' => 'unguessable-state'], 7));
-        self::assertFalse($controller->_call('consumeState', ['state' => 'unguessable-state'], 7));
+        $_SESSION['pxa_social_feed_oauth'][8] = 'other-state';
+        self::assertNull($controller->_call('consumeState', ['state' => 'wrong']));
+        self::assertNull($controller->_call('consumeState', ['state' => 'unguessable-state', 'token' => 8]));
+        self::assertNull($controller->_call('consumeState', ['state' => ['unguessable-state']]));
+        self::assertSame(7, $controller->_call('consumeState', ['state' => 'unguessable-state']));
+        self::assertNull($controller->_call('consumeState', ['state' => 'unguessable-state']));
+        self::assertSame(8, $controller->_call('consumeState', ['state' => 'other-state']));
     }
 
     #[Test]

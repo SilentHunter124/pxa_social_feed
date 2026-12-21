@@ -4,8 +4,6 @@ namespace Pixelant\PxaSocialFeed\Domain\Repository;
 
 use Pixelant\PxaSocialFeed\Domain\Model\Configuration;
 use Pixelant\PxaSocialFeed\Domain\Model\Feed;
-use TYPO3\CMS\Core\Core\Environment;
-use TYPO3\CMS\Core\Http\ApplicationType;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\CMS\Extbase\Persistence\Generic\QueryResult;
 use TYPO3\CMS\Extbase\Persistence\Generic\Typo3QuerySettings;
@@ -81,6 +79,24 @@ class FeedRepository extends Repository
                 $query->equals('configuration', $configuration),
             )
         );
+
+        return $query->execute();
+    }
+
+    /**
+     * Configuration deletion and storage changes must include hidden posts.
+     *
+     * @return QueryResultInterface<Feed>
+     */
+    public function findByConfiguration(Configuration $configuration): QueryResultInterface
+    {
+        if (!$configuration->getUid()) {
+            throw new \InvalidArgumentException('A persisted feed configuration is required.');
+        }
+
+        $query = $this->createQuery();
+        $query->getQuerySettings()->setIgnoreEnableFields(true);
+        $query->matching($query->equals('configuration', $configuration));
 
         return $query->execute();
     }

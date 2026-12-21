@@ -57,14 +57,14 @@
                 </button>
             </div>
 
-            <a href="{loginUrl}" target="_blank" class="btn facebook-login-link">
+            <a href="{loginUrl}" target="_blank" rel="noopener" data-token-uid="{token.uid}" class="btn facebook-login-link">
                 <f:image src="EXT:pxa_social_feed/Resources/Public/Icons/BE/fb_login_button.png" />
                 <b>
                     <f:translate key="module.generate_access_token" />
                 </b>
             </a>
 
-            <f:link.action action="index" arguments="{activeTokenTab: '1'}" class="btn btn-default">
+            <f:link.action action="index" arguments="{activeTokenTab: '1'}" class="btn btn-default pxa-token-refresh">
                 <f:translate key="module.refresh" />
             </f:link.action>
         </pxa:facebookLoginUrl>

@@ -26,6 +26,7 @@ namespace Pixelant\PxaSocialFeed\Domain\Repository;
  *
  *  This copyright notice MUST APPEAR in all copies of the script!
  ***************************************************************/
+use Pixelant\PxaSocialFeed\Domain\Model\FacebookPage;
 use Pixelant\PxaSocialFeed\Domain\Model\Token;
 use TYPO3\CMS\Core\Database\ConnectionPool;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
@@ -84,6 +85,49 @@ class TokenRepository extends AbstractBackendRepository
             ->getConnectionForTable('tx_pxasocialfeed_domain_model_token')
             ->insert('tx_pxasocialfeed_domain_model_token', $pageAccessToken)
         ;
+    }
+
+    /**
+     * @param FacebookPage[] $pages
+     */
+    public function renewFacebookTokens(int $uid, string $accessToken, array $pages): void
+    {
+        $table = 'tx_pxasocialfeed_domain_model_token';
+        $connection = GeneralUtility::makeInstance(ConnectionPool::class)->getConnectionForTable($table);
+        $connection->transactional(function () use ($connection, $table, $uid, $accessToken, $pages): void {
+            $parent = ['uid' => $uid, 'deleted' => 0, 'parent_token' => 0];
+            $connection->update($table, ['access_token' => $accessToken, 'tstamp' => time()], $parent);
+            $app = $connection->select(['app_id', 'app_secret'], $table, $parent)->fetchAssociative();
+            if (!$app) {
+                throw new \RuntimeException('Missing parent token.');
+            }
+
+            // The provider may return a partial list. Never delete unlisted page records.
+            foreach ($pages as $page) {
+                if ($page->getId() === '' || $page->getAccessToken() === '') {
+                    throw new \UnexpectedValueException('Incomplete page token.');
+                }
+                $key = [
+                    'parent_token' => $uid,
+                    'fb_social_id' => $page->getId(),
+                    'type' => Token::FACEBOOK_PAGE,
+                    'deleted' => 0,
+                ];
+                $values = $app + ['name' => $page->getName(), 'access_token' => $page->getAccessToken()];
+                // Include hidden pages while keeping the explicit deleted constraint.
+                $query = $connection->createQueryBuilder();
+                $query->getRestrictions()->removeAll();
+                $query->select('uid')->from($table);
+                foreach ($key as $column => $value) {
+                    $query->andWhere($query->expr()->eq($column, $query->createNamedParameter($value)));
+                }
+                if ($query->executeQuery()->fetchOne() !== false) {
+                    $connection->update($table, $values + ['tstamp' => time()], $key);
+                } else {
+                    $this->addPageToken($key + $values + ['hidden' => 0]);
+                }
+            }
+        });
     }
 
     /**

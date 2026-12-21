@@ -21,7 +21,6 @@ final class OAuthCallbackUriBuilder
 
         return rtrim($normalizedParams->getSiteUrl(), '/') . '/?' . http_build_query([
             'eID' => EidController::IDENTIFIER,
-            'token' => $tokenUid,
         ]);
     }
 }

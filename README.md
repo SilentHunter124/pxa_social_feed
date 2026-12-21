@@ -10,6 +10,10 @@ See the [TYPO3 13.4 upgrade guide](Documentation/Upgrade-13.4.md),
 [TYPO3 14.3 upgrade guide](Documentation/Upgrade-14.3.md) and
 [changelog](CHANGELOG.md) before upgrading an existing installation.
 
+**Breaking change for Meta OAuth on both TYPO3 versions.** Before deployment,
+[register the new redirect URI](Documentation/Meta-OAuth-upgrade.md) for Facebook and Instagram
+logins. Existing valid tokens remain usable.
+
 [Official documentation](https://docs.typo3.org/p/pixelant/pxa-social-feed/master/en-us/)
 
 ### How to setup? ###

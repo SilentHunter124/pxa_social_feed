@@ -57,6 +57,12 @@
             <trans-unit id="module.action_changes_saved">
                 <source>Changes saved.</source>
             </trans-unit>
+            <trans-unit id="module.configuration_has_posts">
+                <source>Configuration retained because it still has posts, including possible hidden posts. Edit the configuration to change its token or disable it to stop imports.</source>
+            </trans-unit>
+            <trans-unit id="module.browse_storage">
+                <source>Choose storage page</source>
+            </trans-unit>
             <trans-unit id="module.action_delete">
                 <source>Successfully removed.</source>
             </trans-unit>

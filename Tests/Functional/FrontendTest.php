@@ -49,16 +49,21 @@ final class FrontendTest extends FunctionalTestCase
                 }
             }
         }
+        $cases['missing token card'] = ['standard', 'FeedItemCard', 1, true];
+        $cases['missing token dynamic'] = ['standard', 'FeedItemDynamic', 1, true];
         return $cases;
     }
 
     #[Test]
     #[DataProvider('loadTypes')]
-    public function rendersTheContentElementAndLoadsTheAjaxFeed(string $loadType, string $partial, int $type): void
+    public function rendersTheContentElementAndLoadsTheAjaxFeed(string $loadType, string $partial, int $type, bool $missingToken = false): void
     {
         $pool = $this->get(ConnectionPool::class);
         $pool->getConnectionForTable('tx_pxasocialfeed_domain_model_token')->update('tx_pxasocialfeed_domain_model_token', ['type' => $type], ['uid' => 1]);
         $pool->getConnectionForTable('tx_pxasocialfeed_domain_model_feed')->update('tx_pxasocialfeed_domain_model_feed', ['type' => $type], ['uid' => 1]);
+        if ($missingToken) {
+            $pool->getConnectionForTable('tx_pxasocialfeed_domain_model_token')->delete('tx_pxasocialfeed_domain_model_token', ['uid' => 1]);
+        }
         $flexForm = '<T3FlexForms><data><sheet index="sDEF"><language index="lDEF">'
             . '<field index="settings.loadType"><value index="vDEF">' . $loadType . '</value></field>'
             . '<field index="settings.configuration"><value index="vDEF">1</value></field>'

@@ -11,7 +11,8 @@ function element(dataset = {}) {
   return { dataset, value: '', textContent: '', events: {}, addEventListener(name, handler) { this.events[name] = handler; }, dispatchEvent() {} };
 }
 
-function initialize() {
+function initialize(BroadcastChannel) {
+  const login = element({ tokenUid: "7" });
   const input = element();
   const browse = element();
   const title = element();
@@ -19,8 +20,9 @@ function initialize() {
   confirmation.href = 'https://example.test/delete';
   const confirmDialog = element();
   const root = element({ browserUrl: '/typo3/browse?token=fixture' });
-  root.querySelectorAll = (selector) => selector === '.delete-action, .confirmation-action' ? [confirmation] : [];
+  root.querySelectorAll = (selector) => selector === '.delete-action, .confirmation-action' ? [confirmation] : selector === '.facebook-login-link' ? [login] : [];
   root.querySelector = (selector) => ({
+    '.pxa-token-refresh': { href: '/tokens' },
     '[data-identifier="browse-feeds-storage"]': browse,
     '[data-identifier="feeds-storage-input"]': input,
     '[data-identifier="feed-storage-title"]': title,
@@ -29,6 +31,7 @@ function initialize() {
   let opened;
   let navigated;
   const window = {
+    BroadcastChannel, open() {},
     location: { origin: 'https://example.test', href: 'https://example.test/typo3/', assign: (url) => { navigated = url; } },
     addEventListener: (name, listener) => { messages[name] = listener; },
   };
@@ -39,7 +42,7 @@ function initialize() {
     Modal: { types: { iframe: 'iframe' }, sizes: { large: 'large' }, advanced: (options) => { opened = options; }, confirm: () => confirmDialog, dismiss() {} },
     Notification: {}, Tab: {}, Tooltip: {},
   });
-  return { input, browse, title, confirmation, confirmDialog, messages, opened: () => opened, navigated: () => navigated };
+  return { login, input, browse, title, confirmation, confirmDialog, messages, opened: () => opened, navigated: () => navigated };
 }
 
 test('page browser applies TYPO3 page identifiers and rejects foreign or unrelated messages', () => {
@@ -66,4 +69,31 @@ test('record deletion waits for the TYPO3 confirmation event', () => {
   assert.equal(ui.navigated(), undefined);
   ui.confirmDialog.events['confirm.button.ok']();
   assert.equal(ui.navigated(), ui.confirmation.href);
+});
+
+test('successful callback closes without an opener and refreshes only the matching token list', async () => {
+  const script = await readFile(new URL('../../Resources/Public/JavaScript/oauth-complete.js', import.meta.url), 'utf8');
+  const channels = new Map();
+  class Channel {
+    constructor(name) {
+      this.name = name;
+      this.peer = channels.get(name);
+      channels.set(name, this);
+    }
+    postMessage(data) { this.peer?.onmessage({ data }); }
+    close() {}
+  }
+  const ui = initialize(Channel);
+  let closed = false;
+  const callback = tokenUid => vm.runInNewContext(script, {
+    document: { currentScript: { dataset: { tokenUid } } },
+    window: { BroadcastChannel: Channel, close() { closed = true; } },
+  });
+  ui.login.events.click({ preventDefault() {} });
+  callback('8');
+  assert.equal(ui.navigated(), undefined);
+  closed = false;
+  callback('7');
+  assert.equal(closed, true);
+  assert.equal(ui.navigated(), '/tokens');
 });

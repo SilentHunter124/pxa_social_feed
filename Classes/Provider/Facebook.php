@@ -45,7 +45,7 @@ class Facebook extends \League\OAuth2\Client\Provider\Facebook
     {
         $response = $this->fetchLongLivePageTokens($userId, $token);
         if (!isset($response['data']) || !is_array($response['data'])) {
-            return [];
+            throw new \UnexpectedValueException('Missing page list.');
         }
 
         return array_map(function ($page) {
@@ -125,7 +125,7 @@ class Facebook extends \League\OAuth2\Client\Provider\Facebook
     {
         $appSecretProof = AppSecretProof::create($this->clientSecret, $token->getToken());
 
-        return $this->getBaseGraphUrl() . $this->graphApiVersion .
-               "/{$userId}/accounts?access_token=" . $token . '&appsecret_proof=' . $appSecretProof;
+        return $this->getBaseGraphUrl() . $this->graphApiVersion
+               . "/{$userId}/accounts?access_token=" . $token . '&appsecret_proof=' . $appSecretProof;
     }
 }
