@@ -23,6 +23,9 @@
 
 ### Fixed
 
+- Restore TYPO3 14 backend navigation and management access by using the supported
+  `user` module access gate while preserving existing module permissions.
+
 - Reuse newly queued feed records when a provider response repeats an external
   identifier before persistence. Keep the existing storage-folder scope.
 - Update hidden feed records in place during imports while retaining their hidden

@@ -67,6 +67,10 @@ until the Core migration has finished and every task has been checked.
 
 ## Integration and template compatibility
 
+- Backend navigation uses the supported `user` access gate while retaining the
+  module key and existing user/group module permissions. See the
+  [backend navigation investigation](Backend-14-navigation.md) for the TYPO3 14
+  failure trace, regression coverage and remaining site acceptance.
 - The frontend content type, AJAX page type and parameter namespace introduced
   for TYPO3 13 remain unchanged. Existing site template overrides still need a
   browser check against Fluid 5 and the target Core stylesheet.

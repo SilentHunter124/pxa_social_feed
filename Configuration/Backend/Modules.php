@@ -7,7 +7,7 @@ return [
     'tools_pxasocialfeed' => [
         'parent'            => 'tools',
         'position'          => [ 'after' => 'extensions' ],
-        'access'            => 'user,group',
+        'access'            => 'user',
         'workspaces'        => '*',
         'path'              => '/module/tools/PxaSocialFeedPxasocialfeed',
         'iconIdentifier'    => 'ext-pxasocialfeed-wizard-icon',
