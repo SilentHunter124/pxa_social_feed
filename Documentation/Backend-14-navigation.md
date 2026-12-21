@@ -41,13 +41,20 @@ allows administrators and non-administrators with an explicit user or group
 module permission. It does not grant every editor access. It also makes the
 module available in the list of assignable user modules again.
 
-The module key `tools_pxasocialfeed` is preserved so existing module permissions
-continue to match. Parent `tools`, position `after extensions`, workspace setting
-`*`, route `/module/tools/PxaSocialFeedPxasocialfeed`, icon, labels and controller
-actions are unchanged. TYPO3 14 maps `tools` to `admin`. A missing positioning
-anchor is ignored by Core ordering rather than dropping the module. Leaving
-both settings unchanged while restoring navigation isolates the access value as
-the cause of this reproduction.
+The access correction preserves the module key `tools_pxasocialfeed` so existing
+module permissions continue to match. Parent `tools`, position `after extensions`,
+workspace setting `*`, route `/module/tools/PxaSocialFeedPxasocialfeed`, labels and
+controller actions are unchanged. TYPO3 14 maps `tools` to `admin`. A missing
+positioning anchor is ignored by Core ordering rather than dropping the module.
+Leaving both settings unchanged while restoring navigation isolates the access
+value as the cause of this reproduction.
+
+A subsequent visual adjustment gives the module a dedicated theme-aware RSS
+icon, with a 64-unit canvas, 12-unit protective spacing and 4-unit strokes.
+Content-element and record icons keep their existing assets. See the
+[Core module icon guide](https://typo3.github.io/TYPO3.Icons/guide/modules.html).
+The adjusted icon was verified through Core SVG rendering and all 68 navigation
+regression cases on TYPO3 14.3.14 / PHP 8.6.1.
 
 Reference implementations for the exact target version:
 
@@ -122,7 +129,10 @@ functional run. The TYPO3 13 run has no reported test deprecations.
 
 ## Changed files and remaining acceptance
 
-- `Configuration/Backend/Modules.php`: replace the invalid access value.
+- `Configuration/Backend/Modules.php`: replace the invalid access value; use the
+  dedicated module icon.
+- `Configuration/Icons.php` and `Resources/Public/Icons/BE/module-social-feed.svg`:
+  register the theme-aware menu icon separately from content and record icons.
 - `Tests/Functional/BackendModuleNavigationTest.php`: regression coverage above.
 - `Documentation/Backend-14-navigation.md`: cause, evidence and verification.
 - `Documentation/Upgrade-14.3.md`: link to this investigation.

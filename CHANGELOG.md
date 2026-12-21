@@ -23,6 +23,9 @@
 
 ### Fixed
 
+- Use a dedicated theme-aware RSS icon with standard module spacing in the
+  backend navigation. Keep the content-element and record icons unchanged.
+
 - Restore TYPO3 14 backend navigation and management access by using the supported
   `user` module access gate while preserving existing module permissions.
 

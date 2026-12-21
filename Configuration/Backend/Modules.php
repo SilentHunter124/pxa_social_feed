@@ -10,7 +10,7 @@ return [
         'access'            => 'user',
         'workspaces'        => '*',
         'path'              => '/module/tools/PxaSocialFeedPxasocialfeed',
-        'iconIdentifier'    => 'ext-pxasocialfeed-wizard-icon',
+        'iconIdentifier'    => 'ext-pxasocialfeed-module',
         'labels'            => 'LLL:EXT:pxa_social_feed/Resources/Private/Language/locallang_be.xlf',
         'extensionName'     => 'PxaSocialFeed',
         'controllerActions' => [

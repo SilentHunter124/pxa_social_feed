@@ -5,6 +5,10 @@ declare(strict_types=1);
 use TYPO3\CMS\Core\Imaging\IconProvider\SvgIconProvider;
 
 return [
+    'ext-pxasocialfeed-module'               => [
+        'provider' => SvgIconProvider::class,
+        'source'   => 'EXT:pxa_social_feed/Resources/Public/Icons/BE/module-social-feed.svg',
+    ],
     'ext-pxasocialfeed-wizard-icon'          => [
         'provider' => SvgIconProvider::class,
         'source'   => 'EXT:pxa_social_feed/Resources/Public/Icons/BE/feed.svg',

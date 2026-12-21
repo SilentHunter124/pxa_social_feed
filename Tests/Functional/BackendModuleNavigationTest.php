@@ -96,7 +96,7 @@ final class BackendModuleNavigationTest extends FunctionalTestCase
                 self::assertSame('Social Feed', $link->getAttribute('title'));
                 self::assertSame((string)$this->get(UriBuilder::class)->buildUriFromRoute(self::MODULE), $link->getAttribute('href'));
                 self::assertStringContainsString(self::PATH, rawurldecode($link->getAttribute('href')));
-                self::assertStringContainsString('ext-pxasocialfeed-wizard-icon', $html);
+                self::assertStringContainsString('ext-pxasocialfeed-module', $html);
             }
         }
         if ($allowed) {
